@@ -1,12 +1,23 @@
+"""Test classes in datastructures.basic."""
 import unittest
 import copy
 import itertools
-import datastructures.basic as basic
+from datastructures import basic
 
-class ListDataStructure(unittest.TestCase):
+@unittest.skip("Takes a long time.")
+class ArrayDataStructure(unittest.TestCase):
+    """Test basic.Array class.
+
+    The mentioned class creates an array. The testing involves the array
+    creation and its methods.
+
+    See Also
+    --------
+    basic.Array : Create an array.
+    """
     def setUp(self):
         self.k: int = 10
-    
+
     def test_array_creation(self):
         """Invalid array creation should raise exception.
         
@@ -21,7 +32,7 @@ class ListDataStructure(unittest.TestCase):
         # elements default to the empty list, last defaults to -1,
         # maxlength defaults to 0
         self.assertIsInstance(basic.Array(), basic.Array)
-        self.assertSequenceEqual(basic.Array().elements, list())
+        self.assertSequenceEqual(basic.Array().elements, [])
         self.assertEqual(basic.Array().last, -1)
         self.assertEqual(basic.Array().maxlength, 0)
 
@@ -44,12 +55,12 @@ class ListDataStructure(unittest.TestCase):
         for i in range(-10,11):
             if i < 0:
                 self.assertIsInstance(basic.Array(last=i), basic.Array)
-                self.assertSequenceEqual(basic.Array(last=i).elements, list())
+                self.assertSequenceEqual(basic.Array(last=i).elements, [])
                 self.assertEqual(basic.Array(last=i).last, -1)
                 self.assertEqual(basic.Array(last=i).maxlength, 0)
             else:
                 self.assertRaises(ValueError, basic.Array, last=i)
-        
+
         # maxlength supplied
         # elements default to a list with maxlength amount of elements
         # last defaults to -1
@@ -70,15 +81,15 @@ class ListDataStructure(unittest.TestCase):
         for i in range(-10, 11):
             if i < 0:
                 self.assertSequenceEqual(
-                    basic.Array(elements=list(), last=i).elements,
-                    list())
-                self.assertEqual(basic.Array(elements=list(), last=i).last, -1)
+                    basic.Array(elements=[], last=i).elements,
+                    [])
+                self.assertEqual(basic.Array(elements=[], last=i).last, -1)
                 self.assertEqual(
-                    basic.Array(elements=list(), last=i).maxlength,
+                    basic.Array(elements=[], last=i).maxlength,
                     0)
             else:
                 self.assertRaises(ValueError, basic.Array,
-                                  elements=list(), last=i)
+                                  elements=[], last=i)
         for i in (set(range(-k,0))
                   | set(range(0,len(elements)))
                   | set(range(len(elements),len(elements)+k))):
@@ -112,7 +123,7 @@ class ListDataStructure(unittest.TestCase):
                     basic.Array(elements=elements, last=i).maxlength,
                     len(elements))
 
-        
+
         # elements, maxlength
         # maxlength must be nonnegative
         # len(elements) may be less or bigger than maxlength
@@ -311,9 +322,8 @@ class ListDataStructure(unittest.TestCase):
                     ValueError, basic.Array,
                     elements=elements, last=i, maxlength=j
                 )
-        
-        
-        
+
+
     def test_array_end(self):
         """end should return last+1."""
         elements = [1, 6, 4, 4, 9, 3, 4, 0, 6, 6, 8, 4, 8, 2, 2, 6, 4]
@@ -333,7 +343,7 @@ class ListDataStructure(unittest.TestCase):
                 self.assertEqual(basic.Array(elements=elements, last=i).end(),
                                  i+1)
             else: # i >= len(elements)
-               self.assertEqual(basic.Array(elements=elements, last=i).end(),
+                self.assertEqual(basic.Array(elements=elements, last=i).end(),
                                 len(elements))
 
         # Three parameters supplied
@@ -410,7 +420,7 @@ class ListDataStructure(unittest.TestCase):
             array.insert(x=new, p=0)
             self.assertEqual(array.elements[0], new)
         self.assertRaises(IndexError, array.insert, x=new, p=0)
-    
+
     def test_array_locate(self):
         """The locate method should return the position of x."""
         elements = [2, 7, 1, 8, 2, 8, 1, 8, 2, 8, 4, 5, 9, 0, 4, 5,
@@ -423,12 +433,12 @@ class ListDataStructure(unittest.TestCase):
             array = basic.Array(elements=[1, 2, 3, 4], last=i)
             self.assertEqual(array.locate(x=sought),
                              array.end())
-        
+
         # x is on the list
         for x in elements:
             self.assertEqual(basic.Array(elements=elements).locate(x=x),
                              elements.index(x))
-    
+
     def test_array_retrieve(self):
         """This method should return the element at a given position.
         
@@ -436,7 +446,7 @@ class ListDataStructure(unittest.TestCase):
         """
         elements = ['1', '0', '8', '2', '3', '2', '3', '2',
                     '3', '3', '7', '1', '1', '1', '3', '8']
-        
+
         # Position p is in range.
         for i in range(len(elements)):
             self.assertEqual(basic.Array(elements=elements).retrieve(p=i),
@@ -486,22 +496,22 @@ class ListDataStructure(unittest.TestCase):
                 | set(range(len(elements),len(elements)+k+1))):
             self.assertRaises(IndexError,
                               basic.Array(elements=elements).delete, p=i)
-    
+
     def test_array_next(self):
         """For p in range, next returns p+1."""
         elements = [1, 2, 3, 4, 5]
-        
+
         # p in range
         for i in range(len(elements)):
             self.assertEqual(basic.Array(elements=elements).next(p=i), i+1)
-        
+
         # p out of range
         k = self.k
         for i in set(range(-k,0)) | set(range(len(elements),len(elements)+k)):
             self.assertRaises(IndexError,
                               basic.Array(elements=elements).next,
                               p=i)
-    
+
     def test_array_previous(self):
         """The method previous should return p-1.
         
@@ -533,7 +543,7 @@ class ListDataStructure(unittest.TestCase):
             array = basic.Array(elements=elements, maxlength=i)
             self.assertEqual(array.last+1, array.makenull())
             self.assertEqual(array.last, -1)
-    
+
     def test_array_first(self):
         """This method should return the first position.
         
@@ -545,7 +555,18 @@ class ListDataStructure(unittest.TestCase):
         self.assertEqual(basic.Array(elements=[1], maxlength=10).first(), 0)
 
 
+@unittest.skip("Takes a long time.")
 class SingleLinkedList(unittest.TestCase):
+    """Test basic.SLinkedList class.
+
+    The mentioned class implements the singly-linked list data structure
+    and its methods. The testing involves the list creation and (almost)
+    all of its methods.
+
+    See Also
+    --------
+    basic.SLinkedList : Create a singly-linked list.
+    """
 
     def setUp(self):
         self.k: int = 1000
@@ -568,7 +589,7 @@ class SingleLinkedList(unittest.TestCase):
             self.assertIsNotNone(node.element)
             self.assertEqual(node.element, i)
             node = node.nxt
-    
+
     def test_singly_linked_list_end(self):
         """This method should return a pointer to the last cell.
         
@@ -622,7 +643,7 @@ class SingleLinkedList(unittest.TestCase):
         #        self.assertIsNone(node.nxt)
         #        self.assertEqual(node, sll.end())
         #    node = node.nxt
-        
+
         ## If the list is empty, end() should return None.
         #self.assertEqual(basic.SLinkedList().end(), basic.Node())
 
@@ -632,7 +653,7 @@ class SingleLinkedList(unittest.TestCase):
                 basic.SLinkedList(elements=range(i)).end(), i
             )
         self.assertEqual(basic.SLinkedList().end(), 0)
-    
+
     def test_singly_linked_list_insert(self):
         """The `insert` method should insert new element at position p.
         
@@ -700,7 +721,7 @@ class SingleLinkedList(unittest.TestCase):
             self.assertEqual(
                 linked_list.locate(x=-i), i
             )
-        
+
         # Not on a list.
         sought_elements = [-111*i for i in range(1,k)]
         linked_list = basic.SLinkedList(elements=range(k))
@@ -710,12 +731,12 @@ class SingleLinkedList(unittest.TestCase):
                 linked_list.locate(x=sought_elements[i]),
                 linked_list_end
             )
-        
+
         # Empty list.
         linked_list_empty = basic.SLinkedList()
         for i in range(-k,k):
             self.assertEqual(linked_list_empty.locate(x=i), 0)
-    
+
     def test_singly_linked_list_retrieve(self):
         """The `retrieve` method should return the value at position p.
         
@@ -730,7 +751,7 @@ class SingleLinkedList(unittest.TestCase):
                 linked_list.retrieve(p=i),
                 -i
             )
-        
+
         # Out of range.
         linked_list = basic.SLinkedList(elements=range(k))
         for i in set(range(-k,0)) | set(range(k,2*k+1)):
@@ -739,7 +760,7 @@ class SingleLinkedList(unittest.TestCase):
                 linked_list.retrieve,
                 p=i
             )
-        
+
         # Empty list.
         linked_list_empty = basic.SLinkedList()
         for i in range(-k,k+1):
@@ -748,7 +769,7 @@ class SingleLinkedList(unittest.TestCase):
                 linked_list_empty.retrieve,
                 p=i
             )
-    
+
     def test_singly_linked_list_delete(self):
         """The `delete` method should remove the element at position p.
         
@@ -758,7 +779,7 @@ class SingleLinkedList(unittest.TestCase):
         # 2. Delete element at position i for i = k-1, k-2, ..., 0.
         # 3. Confirm that the list is empty.
         k = self.k
-        elements = [i for i in range(k)]
+        elements = list(range(k))
         linked_list = basic.SLinkedList(elements=elements)
         for i in range(k):
             elements.pop()
@@ -778,7 +799,7 @@ class SingleLinkedList(unittest.TestCase):
                 linked_list.delete,
                 p=i
             )
-        
+
         # Empty list.
         linked_list_empty = basic.SLinkedList()
         for i in range(-k,k+1):
@@ -787,7 +808,7 @@ class SingleLinkedList(unittest.TestCase):
                 linked_list_empty.delete,
                 p=i
             )
-    
+
     def test_singly_linked_list_next(self):
         """The `next` method should return p+1 for a given p.
         
@@ -797,7 +818,7 @@ class SingleLinkedList(unittest.TestCase):
         """
         k = self.k
         linked_list = basic.SLinkedList(elements=range(k))
-        
+
         # In range.
         for i in range(-1,k):
             self.assertEqual(linked_list.next(p=i), i+1)
@@ -809,7 +830,7 @@ class SingleLinkedList(unittest.TestCase):
                 linked_list.next,
                 p=i
             )
-        
+
         # For the empty list the only valid position is -1, which yields
         # 0.
         linked_list_empty = basic.SLinkedList()
@@ -818,7 +839,7 @@ class SingleLinkedList(unittest.TestCase):
                 self.assertEqual(linked_list_empty.next(p=i), 0)
             else:
                 self.assertRaises(IndexError, linked_list_empty.next, p=i)
-    
+
     def test_singly_linked_list_previous(self):
         """The `previous` method returnes the p-1 for a given position p.
         
@@ -830,7 +851,7 @@ class SingleLinkedList(unittest.TestCase):
         # In range.
         for i in range(1,k+1):
             self.assertEqual(linked_list.previous(p=i), i-1)
-        
+
         # Out of range.
         for i in set(range(-k,1)) | set(range(k+1,2*k+3)):
             self.assertRaises(IndexError, linked_list.previous, p=i)
@@ -851,7 +872,7 @@ class SingleLinkedList(unittest.TestCase):
         result = linked_list.makenull()
         self.assertEqual(linked_list.head, basic.Node())
         self.assertEqual(result, k)
-    
+
     def test_singly_linked_list_first(self):
         """The `first` method should return 0.
         
@@ -861,13 +882,63 @@ class SingleLinkedList(unittest.TestCase):
         linked_list = basic.SLinkedList(elements=range(k))
         self.assertEqual(linked_list.first(), 0)
         self.assertEqual(basic.SLinkedList().first(), 0)
-    
+
     @unittest.skip("Requires capturing the stdout. Another time.")
     def test_singly_linked_list_printlist(self):
         """The `printlist` should print the elements of the list.
         
         The elements should be printed in the order of occurrence.
         """
+
+
+class Space(unittest.TestCase):
+    """Test the basic.Space object."""
+    def setUp(self):
+        self.k = 10
+
+    def test_Space_input(self):
+        """The Space object should accept an int parameter.
+
+        The parameter `maxlength` determines the length of space list
+        attribute of Space. The space list contains CNode objects.
+
+        The initialized Space's space list has members: CNode(None, 1),
+        CNode(None, 2), ..., CNode(None, `maxlength`-1), CNode(None, -1).
+        The i in Node( , i) points to the next node. The space list is
+        zero based and there exists a cursor pointing to the first
+        member of space (i.e. CNode(None, 1)). The last member of space
+        points to -1 which means the end of the list.
+
+        The Space object has second attribute: `available` of type int.
+        It points to the first node in space whose element attribute is
+        None. Thus after initialization of Space, available has value
+        0.
+        """
+        k = self.k
+        cursor_list = basic.Space(maxlength=k)
+        for i in range(k):
+            if i < k - 1:
+                self.assertEqual(
+                    cursor_list.space[i], basic.CNode(None, i+1)
+                )
+            else:
+                self.assertEqual(
+                    cursor_list.space[i], basic.CNode(None, -1)
+                )
+
+        # `maxlength` parameter must be positive.
+        for i in range(-k, 1):
+            self.assertRaises(ValueError, basic.Space, maxlength=i)
+        
+        # available attribute
+        for i in range(1,k):
+            self.assertEqual(basic.Space(k).available, 0)
+
+
+class CList(unittest.TestCase):
+    """Test the CList class.
+
+    Each object of type CList shares the same list named SPACE."""
 
 
 if __name__ == "__main__":

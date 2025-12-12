@@ -748,3 +748,103 @@ class SLinkedList(List):
             while node is not None:
                 print(node.element)
                 node = node.nxt
+
+
+@dataclass
+class CNode(Node):
+    """Create a node of a cursor-based list.
+
+    See Also
+    --------
+    CList : Create a cursor-based list.
+
+    Notes
+    -----
+    """
+    element: Any | None = None
+    nxt: int = -1
+
+
+@dataclass
+class Space:
+    """Create a space list.
+
+    The space list is a common list holding elements of multiple lists.
+
+    Parameters
+    ----------
+    maxlength : int
+        The maximum number of elements of space list.
+
+    Raises
+    ------
+    ValueError
+        If `maxlength` is nonpositive. Thus space must hold at least one
+        member.
+
+    See Also
+    --------
+    CList : Create a cursor-based list.
+
+    Notes
+    -----
+    When working with CList type objects, the Space object is a base
+    holding every element of each CList. These elements are of type
+    CNode which have attributes: element and nxt. The element holds a
+    value, the nxt is an int indicating the index of Space's space
+    (which is a list) attribute. This index holds the CNode which
+    corresponds to the next element of a CList.
+    This data structure is described in [1]_.
+
+    References
+    ----------
+    .. [1] Alfred V. Aho, John E. Hopcroft, Jeffrey D. Ullman, "Data
+    structures and algorithms", Addison-Wesley, 1983.
+    """
+    space: list[CNode]
+    available: int
+    def __init__(self, maxlength: int = 0):
+        if maxlength <= 0:
+            raise ValueError(f"Parameter `maxlength` must be "
+                             f"positive, but {maxlength=} given.")
+        self.space = [
+            CNode(nxt=i+1) if i < maxlength-1 else CNode(nxt=-1)
+            for i in range(maxlength)
+        ]
+        self.available = 0
+
+@dataclass
+class CList(List):
+    """Create a cursor-based list."""
+    def __init__(self):
+        """Placeholder."""
+
+    def end(self) -> Any:
+        """Placeholder."""
+
+    def insert(self, x: Any, p: int) -> None:
+        """Placeholder."""
+
+    def locate(self, x: Any) -> int: # type: ignore
+        """Placeholder."""
+
+    def retrieve(self, p: int) -> Any:
+        """Placeholder."""
+
+    def delete(self, p: int) -> None:
+        """Placeholder."""
+
+    def next(self, p: int) -> int: # type: ignore
+        """Placeholder."""
+
+    def previous(self, p: int) -> int: # type: ignore
+        """Placeholder."""
+
+    def makenull(self) -> int: # type: ignore
+        """Placeholder."""
+
+    def first(self) -> int: # type: ignore
+        """Placeholder."""
+
+    def printlist(self) -> None:
+        """Placeholder."""
