@@ -803,7 +803,8 @@ class Space:
     """
     space: list[CNode]
     available: int
-    def __init__(self, maxlength: int = 0):
+
+    def __init__(self, maxlength: int = 1):
         if maxlength <= 0:
             raise ValueError(f"Parameter `maxlength` must be "
                              f"positive, but {maxlength=} given.")
@@ -813,11 +814,60 @@ class Space:
         ]
         self.available = 0
 
-@dataclass
+
 class CList(List):
-    """Create a cursor-based list."""
-    def __init__(self):
-        """Placeholder."""
+    """Create a cursor-based list.
+
+    Parameters
+    ----------
+    space : Space
+        This object holds each member of this list as a CNode. Multiple
+        lists can share `space` object as a common place for storing its
+        elements.
+    elements : Sequence[Any]
+        Initially populate list with the members of `elements`.
+
+    See Also
+    --------
+    CNode : Create a node of a cursor-based list.
+    Space : Create a space list.
+
+    Notes
+    -----
+    Each clist of type CList which share the `space` object of type
+    Space have their members stored in CNodes in `space`.space list.
+    The head attribute of a clist is an index which is used to
+    retrieve the first member of that clist from `space`.space. This
+    first member is a CNode and has an attribute nxt which is an index
+    to `space`.space used to retrieve the second element, and so on. The
+    last element's nxt attribute is -1.
+
+    If an attempt of creating a CList with the number of members of
+    `elements` exceeding the available space in `space`.space is made,
+    then the initialization is successful with a silent loss of the
+    superfluous members of `elements`.
+
+    The details on the cursor-based lists can be found in [1]_.
+
+    References
+    ----------
+    .. [1] Alfred V. Aho, John E. Hopcroft, Jeffrey D. Ullman, "Data
+    structures and algorithms", Addison-Wesley, 1983.
+    """
+    def __init__(self, space: Space, elements: Sequence[Any]):
+        self.head = space.available
+        cursor = self.head
+        for i, element in enumerate(elements):
+            space.space[cursor].element = element
+            if i == len(elements) - 1:
+                space.available = space.space[cursor].nxt
+                space.space[cursor].nxt = -1
+                return
+            cursor = space.space[cursor].nxt
+            if cursor == -1:
+                space.available = -1
+                return
+        self.head = -1
 
     def end(self) -> Any:
         """Placeholder."""
