@@ -12,6 +12,9 @@ from collections.abc import Sequence, MutableSequence
 from typing import Any
 from dataclasses import dataclass
 
+SPACE_CAPACITY = 9999
+
+class ListOverflow(Exception): pass
 
 class List(ABC):
     """Base class for implementations of abstract data type List.
@@ -769,18 +772,8 @@ class CNode(Node):
 class Space:
     """Create a space list.
 
-    The space list is a common list holding elements of multiple lists.
-
-    Parameters
-    ----------
-    maxlength : int
-        The maximum number of elements of space list.
-
-    Raises
-    ------
-    ValueError
-        If `maxlength` is nonpositive. Thus space must hold at least one
-        member.
+    The space list is a common container holding elements of multiple
+    lists.
 
     See Also
     --------
@@ -801,18 +794,20 @@ class Space:
     .. [1] Alfred V. Aho, John E. Hopcroft, Jeffrey D. Ullman, "Data
     structures and algorithms", Addison-Wesley, 1983.
     """
-    space: list[CNode]
-    available: int
-
-    def __init__(self, maxlength: int = 1):
-        if maxlength <= 0:
-            raise ValueError(f"Parameter `maxlength` must be "
-                             f"positive, but {maxlength=} given.")
-        self.space = [
-            CNode(nxt=i+1) if i < maxlength-1 else CNode(nxt=-1)
-            for i in range(maxlength)
-        ]
-        self.available = 0
+    def __init__(self):
+        self.max_size = SPACE_CAPACITY
+        self.space: list[CNode] = []
+   
+    def __len__(self):
+        """Return the length of space attribute."""
+        return len(self.space) # TODO: Test it!
+    
+    def push(self, node: CNode) -> None:
+        """Add new node to the end of space attribute."""
+        if len(self.space) >= self.max_size:
+            raise ListOverflow
+        else:
+            self.space.append(node)
 
 
 class CList(List):
@@ -854,20 +849,29 @@ class CList(List):
     .. [1] Alfred V. Aho, John E. Hopcroft, Jeffrey D. Ullman, "Data
     structures and algorithms", Addison-Wesley, 1983.
     """
-    def __init__(self, space: Space, elements: Sequence[Any]):
-        self.head = space.available
-        cursor = self.head
-        for i, element in enumerate(elements):
-            space.space[cursor].element = element
-            if i == len(elements) - 1:
-                space.available = space.space[cursor].nxt
-                space.space[cursor].nxt = -1
-                return
-            cursor = space.space[cursor].nxt
-            if cursor == -1:
-                space.available = -1
-                return
-        self.head = -1
+    _space: list[CNode] | None = None
+    
+    def __init__(self):
+        pass
+
+    @property
+    def space(self):
+        """Common container for elements of all CList type objects."""
+        return type(self)._space
+    #def __init__(self, space: Space, elements: Sequence[Any]):
+    #    self.head = space.available
+    #    cursor = self.head
+    #    for i, element in enumerate(elements):
+    #        space.space[cursor].element = element
+    #        if i == len(elements) - 1:
+    #            space.available = space.space[cursor].nxt
+    #            space.space[cursor].nxt = -1
+    #            return
+    #        cursor = space.space[cursor].nxt
+    #        if cursor == -1:
+    #            space.available = -1
+    #            return
+    #    self.head = -1
 
     def end(self) -> Any:
         """Placeholder."""

@@ -3,6 +3,8 @@ import unittest
 import copy
 import itertools
 from datastructures import basic
+from datastructures.basic import SPACE_CAPACITY
+from datastructures.basic import ListOverflow
 
 @unittest.skip("Takes a long time.")
 class ArrayDataStructure(unittest.TestCase):
@@ -895,51 +897,35 @@ class Space(unittest.TestCase):
     """Test the basic.Space object."""
     def setUp(self):
         self.k = 10
+   
+    def test_Space_len(self):
+        """The Space object should implement the __len__ method."""
+        space1, len1 = basic.Space(), 10
+        space2, len2 = basic.Space(), 0
+        space1.space = [basic.CNode() for _ in range(len1)]
+        space2.space = [basic.CNode() for _ in range(len2)]
 
-    def test_Space_input(self):
-        """The Space object should accept an int parameter.
+        self.assertEqual(len(space1), len1)
+        self.assertEqual(len(space2), len2)
 
-        The parameter `maxlength` determines the length of space list
-        attribute of Space. The space list contains CNode objects.
+    def test_Space_push(self):
+        """The Space object should support adding new elements."""
+        space = basic.Space()
+        self.assertEqual(space.space, [])
+        value = basic.CNode()
+        space.push(value)
+        self.assertTrue(value in space.space)
 
-        The initialized Space's space list has members: CNode(None, 1),
-        CNode(None, 2), ..., CNode(None, `maxlength`-1), CNode(None, -1).
-        The i in Node( , i) points to the next node. The space list is
-        zero based and there exists a cursor pointing to the first
-        member of space (i.e. CNode(None, 1)). The last member of space
-        points to -1 which means the end of the list.
-
-        The Space object has second attribute: `available` of type int.
-        It points to the first node in space whose element attribute is
-        None. Thus after initialization of Space, available has value
-        0.
-        """
-        k = self.k
-        cursor_list = basic.Space(maxlength=k)
-        for i in range(k):
-            if i < k - 1:
-                self.assertEqual(
-                    cursor_list.space[i], basic.CNode(None, i+1)
-                )
-            else:
-                self.assertEqual(
-                    cursor_list.space[i], basic.CNode(None, -1)
-                )
-
-        # `maxlength` parameter must be positive.
-        for i in range(-k, 1):
-            self.assertRaises(ValueError, basic.Space, maxlength=i)
-        
-        # available attribute
-        for i in range(1,k):
-            self.assertEqual(basic.Space(k).available, 0)
-
-        # `maxlength` not provided
-        self.assertEqual(basic.Space().space, [basic.CNode(None, -1)])
+    def test_Space_push_raises(self):
+        """The Space object should raise exception on overflow."""
+        space = basic.Space()
+        space.space = [basic.CNode() for _ in range(SPACE_CAPACITY)]
+        self.assertRaises(ListOverflow, space.push, basic.CNode())
 
 
 class CList(unittest.TestCase):
     """Test the CList class."""
+
     def test_CList_creation(self):
         """Create three CLists over a common Space."""
         maxlength = 100
@@ -1006,6 +992,31 @@ class CList(unittest.TestCase):
         clist5 = basic.CList(space=space, elements=elements5)
         self.assertEqual(space.available, -1)
         self.assertEqual(clist5.head, -1)
+
+    def test_Space_move(self):
+        """Test the move method of class basic.Space.
+
+        The moving of an element is the act of taking a cell C pointed
+        to by one cursor p and causing another cursor q to point to C,
+        while making p point where C had pointed and making C point
+        where q had pointed. Effectively, C is inserted between q and
+        whatever q pointed to.
+        """
+        # 1. Create two CLists.
+        # 2. Move an element from one of them to the other.
+        elements1 = [-111, -111, -111, -111]
+        elements2 = [-222, -222, -222]
+        maxlength = 10
+        space = basic.Space(maxlength=maxlength)
+        clist1 =  basic.CList(space=space, elements=elements1)
+        clist2 =  basic.CList(space=space, elements=elements2)
+        result = space.move(p=1, q=6)
+        space_after_move = [
+            basic.CNode(-111, 2), basic.CNode(-111, 6), basic.CNode(-111, 3),
+            basic.CNode(-111, -1), basic.CNode(-111, 5), basic.CNode(-111, 1),
+            basic.CNode(-111, -1) 
+        ]
+        self.assertListEqual(space.space, space_after_move)
 
 
 if __name__ == "__main__":
