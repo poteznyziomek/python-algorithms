@@ -5,6 +5,7 @@ import itertools
 from datastructures import basic
 from datastructures.basic import SPACE_CAPACITY
 from datastructures.basic import ListOverflow
+from datastructures.basic import CNode, CList
 
 @unittest.skip("Takes a long time.")
 class ArrayDataStructure(unittest.TestCase):
@@ -922,14 +923,41 @@ class Space(unittest.TestCase):
         space.space = [basic.CNode() for _ in range(SPACE_CAPACITY)]
         self.assertRaises(ListOverflow, space.push, basic.CNode())
 
+    def test_Space_available_getter(self):
+        """Space returns the next available index.
+
+        If Space is full, it should return None.
+        """
+        space = basic.Space()
+        self.assertEqual(space.available, 0)
+        n = 5
+        space.space = [basic.CNode() for _ in range(n)]
+        self.assertEqual(space.available, n)
+
+        space.space = [basic.CNode() for _ in range(SPACE_CAPACITY-1)]
+        self.assertEqual(space.available, SPACE_CAPACITY-1)
+        space.space.append(basic.CNode())
+        self.assertEqual(space.available, None)
+
 
 class CList(unittest.TestCase):
     """Test the CList class."""
 
+    def test_CList_creation_no_argument(self):
+        """Empty clist's head should be -1."""
+        clist = basic.CList()
+        self.assertEqual(clist.head, -1)
+
+    def test_CList_space_attribute(self):
+        """Create two CLists and confirm they share space attribute."""
+        clist1 = basic.CList()
+        clist2 = basic.CList()
+        self.assertTrue(clist1.space is clist2.space)
+
     def test_CList_creation(self):
         """Create three CLists over a common Space."""
-        maxlength = 100
-        space = basic.Space(maxlength=maxlength)
+        #maxlength = 100
+        #space = basic.Space(maxlength=maxlength)
         elements1 = [
             -111, -111, -111, -111, -111, -111, -111, -111, -111,
             -111, -111, -111, -111, -111, -111, -111, -111
@@ -941,12 +969,12 @@ class CList(unittest.TestCase):
         elements3 = [
             -333, -333, -333, -333, -333, -333, -333, -333, -333, -333
         ]  # len = 10
-        clist1 = basic.CList(space=space, elements=elements1)
-        self.assertEqual(space.available, 17)
-        clist2 = basic.CList(space=space, elements=elements2)
-        self.assertEqual(space.available, 17+13)
-        clist3 = basic.CList(space=space, elements=elements3)
-        self.assertEqual(space.available, 17+13+10)
+        clist1 = basic.CList(elements=elements1)
+        self.assertEqual(clist1.space.available, 17)
+        clist2 = basic.CList(elements=elements2)
+        self.assertEqual(clist2.space.available, 17+13)
+        clist3 = basic.CList(elements=elements3)
+        self.assertEqual(clist3.space.available, 17+13+10)
 
         #for i in range(maxlength):
         #    assert 1 == 1
@@ -956,29 +984,36 @@ class CList(unittest.TestCase):
         self.assertEqual(clist1.head, 0)
         self.assertEqual(clist2.head, 17)
         self.assertEqual(clist3.head, 17+13)
-        self.assertEqual(space.available, 17+13+10)
+        clists = [clist1, clist2, clist3]
+        for clist in clists:
+            self.assertEqual(clist.space.available, 17+13+10)
 
         # Last CNode of a list has nxt == -1 (the end of the list
         # marker).
-        self.assertEqual(space.space[17-1].nxt, basic.CNode(nxt=-1).nxt)
-        self.assertEqual(space.space[17+13-1].nxt, basic.CNode(nxt=-1).nxt)
-        self.assertEqual(space.space[17+13+10-1].nxt, basic.CNode(nxt=-1).nxt)
+        #self.assertEqual(space.space[17-1].nxt, basic.CNode(nxt=-1).nxt)
+        self.assertEqual(clist1.space[17-1].nxt, basic.CNode(nxt=-1).nxt)
+        self.assertEqual(clist2.space[17+13-1].nxt, basic.CNode(nxt=-1).nxt)
+        self.assertEqual(clist3.space[17+13+10-1].nxt, basic.CNode(nxt=-1).nxt)
 
         # When empty Sequence passed, head must equal to -1 and the
         # available attribute of space must remain unchanged.
-        self.assertEqual(basic.CList(space, []).head, -1)
-        self.assertEqual(space.available, 17+13+10)
+        self.assertEqual(basic.CList([]).head, -1)
+        self.assertEqual(basic.CList().head, -1)
+        for clist in clists:
+            self.assertEqual(clist.space.available, 17+13+10)
 
         # If new list is created with the number of elements exceeding
         # the available space, then the list is populated until the
-        # available space is exhausted. This is done silently.
+        # available space is exhausted. This is done silently (or issue
+        # a warning).
         e = 100  # by how many elements exceed available space
         elements4 = range(
-            maxlength
+            #maxlength
+            SPACE_CAPACITY
             -len(elements1)
             -len(elements2)
             -len(elements3)+e)
-        clist4 = basic.CList(space=space, elements=elements4)
+        clist4 = basic.CList(elements=elements4)
         #for i in range(maxlength):
         #    print(f"{i=}, {space.space[i]}")
         print(f"{space.available=}")
@@ -993,6 +1028,7 @@ class CList(unittest.TestCase):
         self.assertEqual(space.available, -1)
         self.assertEqual(clist5.head, -1)
 
+    @unittest.skip("Not implemented.")
     def test_Space_move(self):
         """Test the move method of class basic.Space.
 

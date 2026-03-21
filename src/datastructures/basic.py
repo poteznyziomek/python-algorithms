@@ -797,11 +797,16 @@ class Space:
     def __init__(self):
         self.max_size = SPACE_CAPACITY
         self.space: list[CNode] = []
-   
+        #self._available = len(self.space)
+
     def __len__(self):
         """Return the length of space attribute."""
         return len(self.space) # TODO: Test it!
     
+    def __getitem__(self, index: int) -> CNode:
+        """Return value of self.space at index."""
+        return self.space[index]
+
     def push(self, node: CNode) -> None:
         """Add new node to the end of space attribute."""
         if len(self.space) >= self.max_size:
@@ -809,16 +814,23 @@ class Space:
         else:
             self.space.append(node)
 
+    @property
+    def available(self):
+        """Return the next available index in space.
+    
+        If space is full, return None.
+        """
+        if len(self.space) >= self.max_size:
+            return None
+        else:
+            return len(self.space)
+
 
 class CList(List):
     """Create a cursor-based list.
 
     Parameters
     ----------
-    space : Space
-        This object holds each member of this list as a CNode. Multiple
-        lists can share `space` object as a common place for storing its
-        elements.
     elements : Sequence[Any]
         Initially populate list with the members of `elements`.
 
@@ -849,29 +861,29 @@ class CList(List):
     .. [1] Alfred V. Aho, John E. Hopcroft, Jeffrey D. Ullman, "Data
     structures and algorithms", Addison-Wesley, 1983.
     """
-    _space: list[CNode] | None = None
-    
-    def __init__(self):
-        pass
+    _space: Space = Space()
+
+    def __init__(self, elements: Sequence[Any] | None = None):
+        self.head: int = self._space.available
+        cursor: int = self.head
+        elements = [] if elements is None else elements
+        for i, element in enumerate(elements):
+            #space.space[cursor].element = element
+            self.space.push(element) # Can't push raw ints - must be CNodes!!!!
+            if i == len(elements) - 1:
+                CList._space.available = CList._space.space[cursor].nxt
+                CList._space.space[cursor].nxt = -1
+                return
+            cursor = CList._space.space[cursor].nxt
+            if cursor == -1:
+                CList._space.available = -1
+                return
+        self.head = -1
 
     @property
     def space(self):
         """Common container for elements of all CList type objects."""
         return type(self)._space
-    #def __init__(self, space: Space, elements: Sequence[Any]):
-    #    self.head = space.available
-    #    cursor = self.head
-    #    for i, element in enumerate(elements):
-    #        space.space[cursor].element = element
-    #        if i == len(elements) - 1:
-    #            space.available = space.space[cursor].nxt
-    #            space.space[cursor].nxt = -1
-    #            return
-    #        cursor = space.space[cursor].nxt
-    #        if cursor == -1:
-    #            space.available = -1
-    #            return
-    #    self.head = -1
 
     def end(self) -> Any:
         """Placeholder."""
